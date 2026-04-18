@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ArtStucco Mengenrechner – RaumXpert</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#181818;color:#f0ebe0;font-family:Georgia,serif;min-height:100vh}
+.hdr{background:#111;border-bottom:1px solid rgba(201,168,76,.13);padding:22px 22px 16px}
+.hdr-sub{font-size:10px;letter-spacing:4px;color:#c9a84c;text-transform:uppercase;margin-bottom:4px}
+.hdr-title{font-size:22px}
+.wrap{padding:22px 18px;max-width:600px;margin:0 auto}
+.lbl{font-size:10px;letter-spacing:3px;color:#c9a84c;text-transform:uppercase;display:block;margin-bottom:8px;margin-top:14px}
+.sys-row{display:flex;gap:8px;margin-bottom:18px}
+.sbtn{flex:1;padding:10px 6px;border-radius:4px;cursor:pointer;font-size:12px;font-family:Georgia,serif;border:1px solid #333;background:#222;color:#bbb;transition:all .15s}
+.sbtn.on{background:#c9a84c;color:#111;border-color:#c9a84c;font-weight:700}
+select{width:100%;padding:12px 14px;background:#222;color:#f0ebe0;border:1px solid #444;border-radius:4px;font-size:13px;font-family:Georgia,serif;outline:none;margin-bottom:4px;appearance:none;-webkit-appearance:none}
+.note{font-size:11px;color:#666;margin-bottom:16px;min-height:16px}
+.inp-wrap{position:relative;margin-bottom:26px}
+.inp-wrap input{width:100%;padding:14px 50px 14px 16px;background:#222;color:#f0ebe0;border:1px solid rgba(201,168,76,.33);border-radius:4px;font-size:22px;font-family:Georgia,serif;outline:none}
+.inp-wrap .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#c9a84c;font-size:17px;pointer-events:none}
+.tabs{display:flex;margin-bottom:18px;border:1px solid #2a2a2a;border-radius:4px;overflow:hidden}
+.tbtn{flex:1;padding:11px 0;border:none;cursor:pointer;font-size:12px;font-family:Georgia,serif;background:#1a1a1a;color:#777;transition:all .15s}
+.tbtn.on{background:#c9a84c;color:#111;font-weight:700}
+.sec{font-size:10px;letter-spacing:3px;color:#c9a84c;text-transform:uppercase;margin-bottom:12px}
+.irow{background:#1a1a1a;border:1px solid #252525;border-left:3px solid #333;border-radius:4px;padding:9px 14px;margin-bottom:7px;display:flex;align-items:center;gap:10px;opacity:.6}
+.irow .ot{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px}
+.irow .ol{font-size:12px;color:#888}
+.sc{background:#212121;border:1px solid #2e2e2e;border-left:3px solid #c9a84c;border-radius:4px;padding:13px 16px;margin-bottom:8px}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.sc-name{font-size:14px;font-weight:700;color:#f0ebe0}
+.sc-kg{font-size:15px;font-weight:700;color:#e8d5a3;text-align:right}
+.sc-meta{font-size:11px;color:#666;margin-bottom:8px}
+.sc-meta .mix{color:#888}
+.sc-bot{border-top:1px solid #2a2a2a;padding-top:8px;display:flex;justify-content:space-between;align-items:center}
+.sg{display:flex;align-items:center;gap:6px}
+.sg .gl{font-size:10px;color:#555}
+.sg .gv{font-size:12px;font-weight:600;color:#b8a060}
+.sk{display:flex;align-items:center;gap:5px}
+.sk .kl{font-size:10px;color:#555}
+.sk .kv{font-size:13px;font-weight:700;color:#c9a84c}
+.cbox{margin-top:6px;background:#111;border:1px solid rgba(201,168,76,.33);border-radius:4px;padding:16px 18px}
+.cbox-title{font-size:10px;letter-spacing:3px;color:#c9a84c;text-transform:uppercase;margin-bottom:10px}
+.crow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e1e1e}
+.crow .cn{font-size:12px;color:#888}
+.crow .cv{font-size:12px;font-weight:600;color:#ccc}
+.ctotal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid rgba(201,168,76,.2)}
+.ctotal-lbl{font-size:14px;font-weight:700;color:#f0ebe0}
+.ctotal-sub{font-size:10px;color:#555;margin-top:2px}
+.ctotal-val{font-size:24px;font-weight:700;color:#c9a84c}
+.mc{background:#1c1c1c;border:1px solid #2e2e2e;border-left:3px solid #c9a84c;border-radius:4px;padding:14px 16px;margin-bottom:10px}
+.mc-title{font-size:14px;font-weight:700;color:#f0ebe0;margin-bottom:8px}
+.mc-ratio{font-size:11px;color:#666;margin-bottom:10px}
+.ms{font-size:10px;letter-spacing:2px;text-transform:uppercase;margin:8px 0 4px}
+.ms.gold{color:#c9a84c}
+.ms.grey{color:#666}
+.mr{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #222}
+.mr .ml{font-size:12px;color:#888}
+.mr .mv{font-size:12px;font-weight:700;color:#ccc}
+.mr .mv.g{color:#e8d5a3}
+.mg-lbl{font-size:11px;color:#555;margin-bottom:6px}
+.warn{padding:12px 14px;background:#111;border:1px solid #252525;border-radius:4px;font-size:11px;color:#555;line-height:1.7;margin-top:6px}
+.empty{text-align:center;padding:32px 0;color:#3a3a3a;font-size:13px;border-top:1px solid #222}
+.footer{margin-top:32px;padding-top:14px;border-top:1px solid #1e1e1e;font-size:10px;color:#3a3a3a;text-align:center;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-sub">RaumXpert · Materialrechner</div>
+  <div class="hdr-title">ArtStucco Mengenrechner</div>
+</div>
+<div class="wrap">
+  <span class="lbl" style="margin-top:0">Produktsystem</span>
+  <div class="sys-row">
+    <button class="sbtn on" id="btn-quarzit">Quarzit / Lavastein</button>
+    <button class="sbtn" id="btn-artstucco">ArtStucco 1K/2K</button>
+  </div>
+  <span class="lbl">Untergrund / Anwendung</span>
+  <select id="sel"></select>
+  <div class="note" id="note"></div>
+  <span class="lbl">Fläche in m²</span>
+  <div class="inp-wrap">
+    <input type="number" id="sqm" min="0" step="0.5" placeholder="z. B. 35"/>
+    <span class="unit">m²</span>
+  </div>
+  <div id="out-tabs" style="display:none">
+    <div class="tabs">
+      <button class="tbtn on" id="tbtn-mengen">📋 Mengenübersicht</button>
+      <button class="tbtn" id="tbtn-mischplan">⚗️ Mischplan</button>
+    </div>
+    <div id="tab-mengen"></div>
+    <div id="tab-mischplan" style="display:none"></div>
+  </div>
+  <div class="empty" id="empty">Fläche eingeben um Mengen zu berechnen</div>
+  <div class="footer">RAUMXPERT · Daten laut Herstellerangaben · 2025</div>
+</div>
+
+<script>
+const P = {
+  reform101:{ name:"Reform 101 Grundierung", type:"2k", setSize:{A:5,B:5,total:10}, labels:{A:"Part A",B:"Part B"}, gLabel:"1 Set = 5 kg Part A + 5 kg Part B", ratio:"100 : 100" },
+  malta:    { name:"Malta Design", type:"3k", setSize:{A:5,B:5,C:20,total:30}, labels:{A:"Teil A (Base)",B:"Teil B (Reagente)",C:"Parte C"}, gLabel:"1 Set = 5 kg Base + 5 kg Reagente + 20 kg Parte C", ratio:"100 : 100 : 400" },
+  quarzit:  { name:"Quarzit / Lavastein EP/PU", type:"3k", setSize:{A:17,B:2,C:1,total:20}, labels:{A:"Teil A",B:"Teil B",C:"Farbpigment"}, gLabel:"1 Set = 17 kg Teil A + 2 kg Teil B + 1 kg Farbpigment", ratio:"85 : 10 : 5" },
+  idropol:  { name:"IdroPol 98 Lack", type:"2k", setSize:{A:5,B:0.75,total:5.75}, labels:{A:"Part A",B:"Part B"}, gLabel:"1 Set = 5 kg Part A + 0,75 kg Part B", ratio:"100 : 15" },
+  unico:    { name:"Unico", type:"single", gebinde:[{size:20,label:"20 kg"}] },
+  artstucco:{ name:"ArtStucco 1K/2K", type:"3k", setSize:{A:17,B:2,C:1,total:20}, labels:{A:"Teil A",B:"Teil B",C:"Farbpigment"}, gLabel:"1 Set = 17 kg Teil A + 2 kg Teil B + 1 kg Farbpigment", ratio:"85 : 10 : 5" },
+  pavatekno:{ name:"PavaTekno", type:"single", gebinde:[{size:20,label:"20 kg"}] },
+};
+
+const SYS = {
+  quarzit:{label:"Quarzit / Lavastein",variants:[
+    {id:"q1",label:"Boden – Zementestrich",note:"Optional: 160 g Gewebe",steps:[
+      {p:"reform101",layers:1,minG:100,maxG:150,mix:"100–200% Wasser",cMin:1.12,cMax:2.0},
+      {info:true,label:"Einlage 160 g Gewebe"},
+      {p:"malta",layers:"1–2 (bei Gewebe 2 Lagen)",minG:1000,maxG:2000,mix:"5% Sand (0,1–0,3 mm)",cMin:11.53,cMax:15.19},
+      {p:"quarzit",layers:2,minG:1000,maxG:1000,mix:"0–5% Wasser",cMin:23.17,cMax:27.42},
+      {p:"idropol",layers:2,minG:100,maxG:150,mix:"5–25% Wasser",cMin:4.0,cMax:4.66},
+    ]},
+    {id:"q2",label:"Boden – Ausgleichsmasse / Anhydrit",note:"Optional: 58 g Kobau Gewebe 5×5",steps:[
+      {info:true,label:"Einlage Kobau Gewebe"},
+      {p:"reform101",layers:1,minG:100,maxG:150,mix:"50% Wasser (mit Gewebe) / 100% Wasser (ohne)",cMin:1.12,cMax:2.0},
+      {p:"malta",layers:1,minG:500,maxG:700,mix:"0–5% Sand (bei Gewebe) / ohne Gewebe KEIN Sand",cMin:3.66,cMax:5.20},
+      {p:"quarzit",layers:2,minG:1000,maxG:1000,mix:"0–5% Wasser",cMin:23.17,cMax:27.42},
+      {p:"idropol",layers:2,minG:100,maxG:150,mix:"5–25% Wasser",cMin:4.0,cMax:4.66},
+    ]},
+    {id:"q3",label:"Wände – Zementputz",note:"",steps:[
+      {p:"reform101",layers:1,minG:100,maxG:100,mix:"50–100% Wasser",cMin:1.50,cMax:2.0},
+      {p:"quarzit",layers:2,minG:1000,maxG:1000,mix:"0–5% Wasser",cMin:23.17,cMax:27.42},
+      {p:"idropol",layers:2,minG:100,maxG:150,mix:"5–25% Wasser",cMin:4.0,cMax:4.66},
+    ]},
+    {id:"q4",label:"Boden – kritisch, lösemittelhaltig",note:"Fliesen / Estrich / Abdichtung + 160 g Gewebe",steps:[
+      {info:true,label:"Einlage 160 g Gewebe"},
+      {p:"pavatekno",layers:1,minG:800,maxG:1100,mix:"2–5% Sand (0,4–0,8 mm)",cMin:13.6,cMax:18.7},
+      {p:"malta",layers:1,minG:500,maxG:600,mix:"5% Sand (0,1–0,3 mm)",cMin:3.66,cMax:5.20},
+      {p:"quarzit",layers:2,minG:1000,maxG:1000,mix:"0–5% Wasser",cMin:23.17,cMax:27.42},
+      {p:"idropol",layers:2,minG:100,maxG:150,mix:"5–25% Wasser",cMin:4.0,cMax:4.66},
+    ]},
+    {id:"q5",label:"Boden – kritisch, Wasserbasis",note:"Fliesen / Estrich / Abdichtung + 160 g Gewebe",steps:[
+      {p:"reform101",layers:1,minG:80,maxG:200,mix:"Fliesen/Abdichtung: 0–20% / Estrich: 100–200% Wasser",cMin:1.12,cMax:2.0},
+      {info:true,label:"Einlage 160 g Gewebe"},
+      {p:"malta",layers:2,minG:1500,maxG:2000,mix:"5% Sand (0,1–0,3 mm)",cMin:11.53,cMax:15.19},
+      {p:"quarzit",layers:2,minG:1000,maxG:1000,mix:"0–5% Wasser",cMin:23.17,cMax:27.42},
+      {p:"idropol",layers:2,minG:100,maxG:150,mix:"5–25% Wasser",cMin:4.0,cMax:4.66},
+    ]},
+  ]},
+  artstucco:{label:"ArtStucco 1K/2K",variants:[
+    {id:"a1",label:"Wände – auf Fliesen",note:"Inkl. 160 g Gewebe",steps:[
+      {info:true,label:"Einlage 160 g Gewebe"},
+      {p:"unico",layers:2,minG:1400,maxG:2200,mix:"–",cMin:24.0,cMax:26.39},
+      {p:"artstucco",layers:2,minG:1000,maxG:1000,mix:"–",cMin:18.4,cMax:18.4},
+      {p:"idropol",layers:2,minG:100,maxG:150,mix:"5–25% Wasser",cMin:4.0,cMax:4.66},
+    ]},
+    {id:"a2",label:"Wände – glatter Zementputz",note:"z. B. Knauf Sprint",steps:[
+      {p:"reform101",layers:1,minG:100,maxG:100,mix:"50–100% Wasser",cMin:1.50,cMax:2.0},
+      {p:"artstucco",layers:2,minG:1000,maxG:1000,mix:"–",cMin:18.4,cMax:18.4},
+      {p:"idropol",layers:2,minG:100,maxG:150,mix:"5–25% Wasser",cMin:4.0,cMax:4.66},
+    ]},
+  ]},
+};
+
+// helpers
+const avg = (a,b) => (a+b)/2;
+const fDE = n => n.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fkg = n => fDE(n)+" kg";
+const feur = n => fDE(n)+" €";
+function gebinde(prod, avgKg){
+  if(prod.type==="single"){ const b=prod.gebinde[prod.gebinde.length-1]; return Math.ceil(avgKg/b.size)+"× "+b.label; }
+  const sets=Math.ceil(avgKg/prod.setSize.total); return sets+" Set"+(sets>1?"s":"");
+}
+
+// state
+let sys="quarzit", vid="q1", tab="mengen";
+
+function getVariant(){ return SYS[sys].variants.find(v=>v.id===vid); }
+
+// init select
+function buildSel(){
+  const sel=document.getElementById("sel");
+  sel.innerHTML=SYS[sys].variants.map(v=>`<option value="${v.id}">${v.label}</option>`).join("");
+  sel.value=vid;
+  updateNote();
+}
+function updateNote(){
+  const v=getVariant();
+  document.getElementById("note").textContent=v.note?"ℹ "+v.note:"";
+}
+
+// render
+function render(){
+  const m2=parseFloat(document.getElementById("sqm").value)||0;
+  document.getElementById("out-tabs").style.display=m2>0?"":"none";
+  document.getElementById("empty").style.display=m2>0?"none":"";
+  if(!m2) return;
+  renderMengen(m2);
+  renderMischplan(m2);
+}
+
+function renderMengen(m2){
+  const v=getVariant();
+  let html=`<div class="sec">Materialbedarf für ${m2.toLocaleString("de-DE")} m²</div>`;
+  let totalCostMin=0, totalCostMax=0, lines=[];
+
+  v.steps.forEach(s=>{
+    if(s.info){ html+=`<div class="irow"><span class="ot">Optional</span><span class="ol">${s.label}</span></div>`; return; }
+    const prod=P[s.p];
+    const minKg=(s.minG*m2)/1000, maxKg=(s.maxG*m2)/1000, avgKg=avg(minKg,maxKg);
+    const costMin=s.cMin*m2, costMax=s.cMax*m2, costAvg=avg(s.cMin,s.cMax)*m2;
+    totalCostMin+=costMin; totalCostMax+=costMax; lines.push({name:prod.name,costMin,costMax});
+    const kgStr=Math.abs(minKg-maxKg)<0.001?fkg(minKg):`${fkg(minKg)} – ${fkg(maxKg)}`;
+    const lw=typeof s.layers==="number"&&s.layers>1?"Lagen":"Lage";
+    const mixStr=(s.mix&&s.mix!=="–")?` · Mischung: <span class="mix">${s.mix}</span>`:"";
+    html+=`<div class="sc">
+      <div class="sc-top"><div class="sc-name">${prod.name}</div><div class="sc-kg">${kgStr}</div></div>
+      <div class="sc-meta">${s.layers} ${lw}${mixStr}</div>
+      <div class="sc-bot">
+        <div class="sg"><span class="gl">📦 Gebinde:</span><span class="gv">${gebinde(prod,avgKg)}</span></div>
+        <div class="sk"><span class="kl">💶 Kosten:</span><span class="kv">${Math.abs(costMin-costMax)<0.01?feur(costMin):feur(costMin)+' – '+feur(costMax)}</span></div>
+      </div>
+    </div>`;
+  });
+
+  // Kostenblock
+  let crows=lines.map(l=>{const cs=Math.abs(l.costMin-l.costMax)<0.01?feur(l.costMin):feur(l.costMin)+' – '+feur(l.costMax);return `<div class="crow"><span class="cn">${l.name}</span><span class="cv">${cs}</span></div>`;}).join("");
+  html+=`<div class="cbox">
+    <div class="cbox-title">Kostenübersicht für ${m2.toLocaleString("de-DE")} m²</div>
+    ${crows}
+    <div class="ctotal">
+      <div><div class="ctotal-lbl">Gesamt</div><div class="ctotal-sub">${fDE(totalCostMin/m2)} – ${fDE(totalCostMax/m2)} €/m²</div></div>
+      <div class="ctotal-val">${feur(totalCostMin)} – ${feur(totalCostMax)}</div>
+    </div>
+  </div>`;
+  document.getElementById("tab-mengen").innerHTML=html;
+}
+
+function renderMischplan(m2){
+  const v=getVariant();
+  const tot={};
+  v.steps.forEach(s=>{ if(!s.p) return; if(!tot[s.p]) tot[s.p]={min:0,max:0}; tot[s.p].min+=(s.minG*m2)/1000; tot[s.p].max+=(s.maxG*m2)/1000; });
+  let html=`<div class="sec">Mischplan für ${m2.toLocaleString("de-DE")} m²</div>`;
+
+  Object.entries(tot).forEach(([key,{min,max}])=>{
+    const prod=P[key]; const avgKg=avg(min,max);
+    if(prod.type==="single"){
+      const b=prod.gebinde[prod.gebinde.length-1]; const n=Math.ceil(avgKg/b.size);
+      html+=`<div class="mc"><div class="mc-title">${prod.name}</div>
+        <div class="mr"><span class="ml">Bedarf gesamt</span><span class="mv">${Math.abs(min-max)<0.001?fkg(min):fkg(min)+" – "+fkg(max)}</span></div>
+        <div class="mr"><span class="ml">Gebinde kaufen</span><span class="mv g">${n}× ${b.label}</span></div>
+      </div>`; return;
+    }
+    const comps=prod.type==="2k"?["A","B"]:["A","B","C"];
+    const ratio=comps.reduce((s,k)=>s+prod.setSize[k],0);
+    const sets=Math.ceil(avgKg/prod.setSize.total);
+    let exactRows="",setRows="";
+    comps.forEach(k=>{
+      const share=prod.setSize[k]/ratio;
+      const cMin=min*share, cMax=max*share;
+      const valStr=Math.abs(cMin-cMax)<0.001?fkg(cMin):fkg(cMin)+" – "+fkg(cMax);
+      exactRows+=`<div class="mr"><span class="ml">${prod.labels[k]}</span><span class="mv g">${valStr}</span></div>`;
+      setRows+=`<div class="mr"><span class="ml">${prod.labels[k]}</span><span class="mv">${fkg(prod.setSize[k])}</span></div>`;
+    });
+    html+=`<div class="mc">
+      <div class="mc-title">${prod.name}</div>
+      <div class="mc-ratio">Verhältnis: ${prod.ratio}</div>
+      <div class="ms gold">Exakter Bedarf</div>${exactRows}
+      <div class="mr"><span class="ml">Gesamt</span><span class="mv">${Math.abs(min-max)<0.001?fkg(min):fkg(min)+" – "+fkg(max)}</span></div>
+      <div class="ms grey">Bestellung (Mindestgebinde)</div>
+      <div class="mg-lbl">${prod.gLabel}</div>${setRows}
+      <div class="mr"><span class="ml">Sets kaufen</span><span class="mv">${sets} Set${sets>1?"s":""}</span></div>
+    </div>`;
+  });
+  html+=`<div class="warn">⚠ Exakter Bedarf aus Mittelwert berechnet. Immer ~5–10% Reserve einplanen.</div>`;
+  document.getElementById("tab-mischplan").innerHTML=html;
+}
+
+// events
+document.getElementById("btn-quarzit").addEventListener("click",function(){
+  sys="quarzit"; vid=SYS[sys].variants[0].id;
+  document.querySelectorAll(".sbtn").forEach(b=>b.classList.remove("on")); this.classList.add("on");
+  buildSel(); render();
+});
+document.getElementById("btn-artstucco").addEventListener("click",function(){
+  sys="artstucco"; vid=SYS[sys].variants[0].id;
+  document.querySelectorAll(".sbtn").forEach(b=>b.classList.remove("on")); this.classList.add("on");
+  buildSel(); render();
+});
+document.getElementById("sel").addEventListener("change",function(){ vid=this.value; updateNote(); render(); });
+document.getElementById("sqm").addEventListener("input", render);
+document.getElementById("sqm").addEventListener("change", render);
+document.getElementById("tbtn-mengen").addEventListener("click",function(){
+  tab="mengen";
+  document.querySelectorAll(".tbtn").forEach(b=>b.classList.remove("on")); this.classList.add("on");
+  document.getElementById("tab-mengen").style.display="";
+  document.getElementById("tab-mischplan").style.display="none";
+});
+document.getElementById("tbtn-mischplan").addEventListener("click",function(){
+  tab="mischplan";
+  document.querySelectorAll(".tbtn").forEach(b=>b.classList.remove("on")); this.classList.add("on");
+  document.getElementById("tab-mengen").style.display="none";
+  document.getElementById("tab-mischplan").style.display="";
+});
+
+buildSel();
+render();
+</script>
+</body>
+</html>
